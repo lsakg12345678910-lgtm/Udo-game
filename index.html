@@ -967,7 +967,7 @@ const FISH=[
  {n:'고등어',w:12,min:24,max:36,c:'#4a8ac0',d:'#2a5a8a',s:'등에 푸른 물결무늬가 있어요. 무리 지어 빠르게 헤엄쳐요.'},
  {n:'무늬오징어',w:6,min:18,max:36,c:'#e8d0c8',d:'#b09088',s:'가을 우도 앞바다의 인기 손님이에요. 몸 색깔을 순식간에 바꿔요.',squid:1},
  {n:'참돔',w:3,min:30,max:62,c:'#f08a9a',d:'#c05a6a',s:'분홍빛 몸에 파란 점이 반짝이는 귀한 물고기예요. 오늘 운이 좋네요!'},
- {n:'돌돔',w:1,min:30,max:52,c:'#d8d8c8',d:'#2a2a30',s:'검은 줄무늬가 선명한 갯바위의 왕이에요. 아주 드물게 잡혀요!',bar:1}];
+ {n:'돌돔',w:5,min:30,max:52,c:'#d8d8c8',d:'#2a2a30',s:'검은 줄무늬가 선명한 갯바위의 왕이에요. 아주 드물게 잡혀요!',bar:1}];
 let fishing=null,fishLog={},fishSite=null;try{fishLog=JSON.parse(localStorage.getItem('udo8-fish')||'{}')}catch(e){}
 function fishSpr(f){const k='fish'+f.n;if(OB[k])return OB[k];return OB[k]=spr(34,16,g=>{
  if(f.squid){oval(g,12,8,11,5,f.c);for(let i=0;i<5;i++)px(g,22,4+i*2,f.d,10-i,1);px(g,1,5,f.d,3,6);px(g,6,6,'#ffffff',2,2);px(g,7,7,'#22202a');for(let i=4;i<20;i+=3)px(g,i,10,'#ffffff',1,1);return;}
@@ -982,7 +982,7 @@ function fishStep(dt){const f=fishing;if(!f||paused)return;f.t+=dt;
  else if(f.ph==='wait'&&f.t>f.wait){f.ph='bite';f.t=0;if(AC&&sndOn){const n=AC.currentTime;note(62,n,.15,.25,'square');note(58,n+.1,.2,.25,'square');}}
  else if(f.ph==='bite'&&f.t>.85){f.ph='wait';f.t=0;f.wait=2+Math.random()*5;toast('앗, 물고기가 미끼만 먹고 도망갔어요');}}
 function fishPress(){const f=fishing;if(f.ph==='bite')return catchFish();if(f.ph==='wait'&&f.t>.3)endFish('너무 일찍 당겼어요. 낚싯대를 거뒀어요');}
-function catchFish(){const tot=FISH.reduce((a,f)=>a+f.w,0);let r=Math.random()*tot,F=FISH[0];for(const f of FISH){r-=f.w;if(r<0){F=f;break;}}
+let dolPity=0;function catchFish(){const tot=FISH.reduce((a,f)=>a+f.w,0);let r=Math.random()*tot,F=FISH[0];for(const f of FISH){r-=f.w;if(r<0){F=f;break;}}dolPity++;if(dolPity>=20)F=FISH.find(f=>f.bar);if(F.bar)dolPity=0;
  const cm=Math.round(F.min+(F.max-F.min)*Math.pow(Math.random(),1.6));const L=fishLog[F.n]||{c:0,b:0};L.c++;const best=cm>L.b&&L.c>1;L.b=Math.max(L.b,cm);fishLog[F.n]=L;try{localStorage.setItem('udo8-fish',JSON.stringify(fishLog))}catch(e){}
  fishing=null;$('hint').hidden=true;hintKey='';chime();const kinds=Object.keys(fishLog).length;
  openModal(`<canvas class="fishc" width="34" height="16"></canvas><h2>${F.n} ${cm}cm!</h2>${best?'<div class="mean">내 최고 기록!</div>':''}<p>${F.s}</p><p class="note">지금까지 잡은 물고기 ${kinds}/${FISH.length}종 · ${F.n} ${L.c}마리</p><div class="row"><button data-a="close">그만하기</button><button class="pri" data-a="fishagain">또 낚시하기</button></div>`);
