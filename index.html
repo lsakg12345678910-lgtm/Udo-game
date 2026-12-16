@@ -115,6 +115,7 @@ button:disabled{cursor:default;transform:none}
 #nav button{min-height:34px;font-size:13px;padding:0 10px;border-width:2px;box-shadow:0 2px 0 var(--line)}
 .quiz{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.quiz button{min-height:52px;font-size:15px;text-align:left;padding:6px 12px}@media(max-width:480px){.quiz{grid-template-columns:1fr}}
 .cleanw{width:min(360px,84vw)}.cleanw canvas{image-rendering:pixelated;touch-action:none;cursor:none}
+.dibiw canvas{image-rendering:pixelated}.dibiw .imsg{top:auto;bottom:8px}.dpad4{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,44px);gap:6px;justify-content:center;margin-top:8px}.dpad4 button{font-size:20px;padding:0}.dpad4 button:nth-child(1){grid-column:2;grid-row:1}.dpad4 button:nth-child(2){grid-column:1;grid-row:2}.dpad4 button:nth-child(3){grid-column:2;grid-row:2}.dpad4 button:nth-child(4){grid-column:3;grid-row:2}
 .grind canvas{image-rendering:pixelated;touch-action:none}.tmi{margin:8px 0 0;font-size:13px;color:#6a4a2a;min-height:2.6em}.quiz small{font-size:12px;opacity:.8}
 .ice{position:relative;width:min(300px,72vw);margin:8px auto 0}
 .ice canvas{width:100%;display:block;border:3px solid var(--line);border-radius:3px;cursor:pointer;touch-action:manipulation}
@@ -204,6 +205,7 @@ const CH={
  kkini:{skin:'#f8d6b8',hair:'#4a2e24',shirt:'#ffd84a',pants:'#f8d6b8',shoe:'#ff7a9a',apron:'#ff9ab8',skirt:'#5a82c0',bun:1},
  junhyuk:{skin:'#eec4a0',hair:'#2a2228',shirt:'#5ac8f0',pants:'#3a3a48',shoe:'#c8f050',hat:'cap',capc:'#2a2a33',shorts:1},
  juhyun:{skin:'#f8d8c0',hair:'#18161c',shirt:'#f6f2ea',pants:'#3a4262',shoe:'#5a4436',long:2,nobang:1,bigeye:1},
+ minbeom:{skin:'#e8b890',hair:'#1a181e',shirt:'#262c40',pants:'#1e1e24',shoe:'#e04a4a',patch:'#ffffff',shorts:1,swoop:1,bighead:1},
  grandma:{skin:'#f0c098',hair:'#e8e8e8',shirt:'#6a9ad0',pants:'#a06a8a',shoe:'#444450'}
 };
 const HEADS=[[5,10],[3,12],[2,13],[1,14],[1,14],[1,14],[1,14],[1,14],[1,14],[2,13],[3,12]];
@@ -241,6 +243,7 @@ function charGrid(kind,dir,fr,ride){
   S(8,7,shade(C.skin,-.12));S(8,8,shade(C.skin,-.12));
   if(C.long)for(let y=11;y<=(C.long===2?17:14);y++)SR(9,13,y,Hh);
   S(3,7,E);S(3,8,E);S(3,7,'#4a4660');S(4,9,BL);}
+ if(C.swoop&&dir==='d'){SR(1,14,5,Hh);SR(1,7,6,Hh);SR(1,4,7,Hh);S(1,8,Hh);S(8,5,C.skin);S(9,5,C.skin);S(11,5,C.skin);S(5,4,HL);S(6,5,HL);S(5,7,E);S(5,8,E);}
  if(C.nobang&&dir==='d'){SR(5,10,4,C.skin);SR(3,12,5,C.skin);S(2,5,Hh);S(13,5,Hh);S(7,3,HL);}
  if(C.bigeye&&dir==='d'){[4,5,10,11].forEach(x=>{S(x,7,E);S(x,8,E);});S(4,7,'#ffffff');S(10,7,'#ffffff');S(3,9,BL);S(12,9,BL);}
  if(C.bun){if(dir==='u'){SR(5,10,11,shade(Hh,-.12));SR(6,9,12,Hh);SR(6,9,10,shade(Hh,-.12));S(6,11,HL);}else if(side){SR(13,15,9,Hh);SR(13,15,10,Hh);SR(14,15,11,Hh);S(14,9,HL);}else{S(2,11,Hh);S(13,11,Hh);}}
@@ -285,7 +288,9 @@ function haruGrid(G,S,SR,dir,fr){
  return shadeGrid(G);
 }
 const SPR={};
-function charSpr(kind,dir,fr,ride){const key=kind+dir+fr+(ride?1:0);if(SPR[key])return SPR[key];
+function charSpr(kind,dir,fr,ride){const s=charSpr0(kind,dir,fr,ride);if(ride||!CH[kind]||!CH[kind].bighead)return s;const key='BH'+kind+dir+fr;if(SPR[key])return SPR[key];
+ const c=mk(30,31),g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(s,0,14,20,10,5,21,20,10);g.drawImage(s,0,0,20,14,0,0,30,21);return SPR[key]=c;}
+function charSpr0(kind,dir,fr,ride){const key=kind+dir+fr+(ride?1:0);if(SPR[key])return SPR[key];
  const G=charGrid(kind,dir==='r'?'l':dir,fr,ride),c=mk(20,24),g=c.getContext('2d');
  G.forEach((row,y)=>row.forEach((col,x)=>{if(col)px(g,x,y,col);}));outline(c);
  if(dir==='r'){const m=mk(20,24),mg=m.getContext('2d');mg.translate(20,0);mg.scale(-1,1);mg.drawImage(c,0,0);return SPR[key]=m;}
@@ -306,7 +311,7 @@ function drawChar(g,kind,x,y,dir,fr,ride,scol){
  const hop=kind==='harubang'&&fr?1:0;
  if(ride){const s=scooter(dir,scol);if(dir==='u'){g.drawImage(charSpr(kind,dir,0,true),x-10,y-29);g.drawImage(s,x-7,y-19);}
   else{g.drawImage(s,x-s.width/2,y-s.height);g.drawImage(charSpr(kind,dir,0,true),x-10,y-(dir==='d'?30:29)+(dir==='l'||dir==='r'?0:0));if(dir==='d'){const c=s.getContext('2d');}}}
- else g.drawImage(charSpr(kind,dir,fr,false),x-10,y-23-hop);}
+ else{const sp=charSpr(kind,dir,fr,false);g.drawImage(sp,x-(sp.width>>1),y-sp.height+1-hop);}}
 
 /* ================= 소품 스프라이트 ================= */
 const OB={};
@@ -594,7 +599,7 @@ function buildUdo(){
  fill(m,32,39,39,46,'p');
  for(let x=36;x<=49;x++){const y=Math.round(42-(x-36)*.0);}
  // 마을 집터
- UD.houses=[[29,38],[42,37],[29,48],[42,48],[30,32],[41,32]];
+ UD.houses=[[29,38],[42,37],[29,48],[42,48],[30,32],[41,32]];UD.ijang=[36,40];
  UD.houses.forEach(([cx,cy])=>{for(let y=cy-3;y<=cy+2;y++)for(let x=cx-2;x<=cx+2;x++){const c=m.t[y][x];if(c!=='p'&&c!=='r')m.t[y][x]='.';}});
  // 펜션 터
  UD.pen=[25,27];for(let y=24;y<=31;y++)for(let x=20;x<=31;x++){const c=m.t[y][x];if('#fny,.'.includes(c))m.t[y][x]='.';}
@@ -672,6 +677,7 @@ function decorateUdo(m){
   const [hx,hy]=UD.houses[3];O(m,hofTable(),hx+2,hy+1,{sol:[hx+2,hy+1,hx+2,hy+1]});O(m,beerCrate(),hx-2,hy+1,{sol:[hx-2,hy+1,hx-2,hy+1]});
   npc(m,'juhyun',hx-1,hy+1,'김주현',{lines:['안녕하세요! 평일엔 초등학교 선생님, 저녁엔… 이 호프집 소맥 담당이에요.','소주 조금, 맥주 듬뿍. 그리고 젓가락으로 톡! 거품이 회오리처럼 올라가면 성공이에요.','아, 우리 반 아이들한텐 비밀이에요. 쉿!']});
   npc(m,'junhyuk',22,42,'고준혁',{route:[[22,42],[52,42],[52,43],[22,43]],lines:['저랑 같이 러닝하고 모닝 커피 마시러 가실래요?','아… 갑자기 물어봐서 놀라셨죠? 우도 해안도로는 바람이 좋아서 뛰기 딱 좋거든요.','다음에 같이 뛰어요. 천천히 맞춰 드릴게요!']});}
+ npc(m,'minbeom',UD.ijang[0],UD.ijang[1],'우도 이장 김민범',{lines:['어서 오세요! 우도 이장 김민범입니다.','왜 제가 이장이냐고요? …머리가 커서요. 우도에서는 머리 제일 큰 사람이 이장 하는 거, 몰랐어요?','심심하면 저랑 한 판 해요. 디비디비딥! 저 아직 한 번도 안 졌어요.'],btn:'민범이를 이겨라!',act:()=>startDibi()});
  m.deco.push({k:'tewak',x:pxc(45),y:pyc(6)},{k:'tewak',x:pxc(49),y:pyc(5)},{k:'tewak',x:pxc(52),y:pyc(8)});
  // 서빈백사
  m.spots.push({i:7,x:16,y:46});npc(m,'kid',18,41,'꼬마 여행객',{lines:['여기 모래 좀 봐요! 동글동글한 게 모래가 아니라 홍조단괴래요.','물 색깔이 옥색이에요. 바닥이 하얘서 그렇대요.'],wander:2});
@@ -794,7 +800,7 @@ function navBtns(box,key){const L=[...box.querySelectorAll('button')].filter(b=>
  L.forEach(b=>{if(b===a)return;const q=b.getBoundingClientRect(),x=q.left+q.width/2-cx,y=q.top+q.height/2-cy,along=x*dx+y*dy;if(along<=4)return;const side=Math.abs(dx?y:x),sc=along+side*2.5;if(sc<bs){bs=sc;best=b;}});
  if(best)best.focus();return true;}
 addEventListener('keydown',e=>{
- {const k=e.key.toLowerCase();if(k.startsWith('arrow')){let box=null;if(!$('modal').hidden){if(!(clean&&!clean.over))box=$('card');}else if(inDlg)box=$('dlgB');else if(!$('sel').hidden&&document.activeElement!==$('nick'))box=$('sel');if(box){e.preventDefault();navBtns(box,k);return;}}}
+ {const k=e.key.toLowerCase();if(k.startsWith('arrow')){let box=null;if(!$('modal').hidden){if(!(clean&&!clean.over)&&!(dibi&&dibi.on))box=$('card');}else if(inDlg)box=$('dlgB');else if(!$('sel').hidden&&document.activeElement!==$('nick'))box=$('sel');if(box){e.preventDefault();navBtns(box,k);return;}}}
  if(!$('modal').hidden){if(e.key==='Escape')closeModal();else if(ice&&(e.key===' '||e.key==='Enter')){e.preventDefault();if(!e.repeat)iceDrop();}else if(grind&&grind.ang!==undefined&&(e.key===' '||e.key==='Enter')){e.preventDefault();if(!e.repeat)grindTap();}return;}
  if(camp&&(e.key==='Escape'||e.key===' '||e.key==='Enter')){e.preventDefault();endCamp();return;}
  if(!$('sel').hidden)return;
@@ -848,7 +854,7 @@ function talk(n){
 function dialog(n,text,btns){
  inDlg=true;keys={};$('hint').hidden=true;$('dlg').hidden=false;$('dlgN').textContent=n.name;$('dlgT').textContent=text;
  const b=$('dlgB');b.innerHTML='';btns.forEach(([l,f])=>{const e=document.createElement('button');e.textContent=l;e.onclick=f;b.appendChild(e);});b.firstChild&&b.firstChild.focus();
- const c=$('dlgC');c.width=20;c.height=24;const g=c.getContext('2d');g.clearRect(0,0,20,24);g.drawImage(charSpr(n.kind,'d',0),0,1);
+ const c=$('dlgC');c.width=20;c.height=24;const g=c.getContext('2d');g.clearRect(0,0,20,24);(s=>s.width>20?g.drawImage(s,5,1,20,24,0,0,20,24):g.drawImage(s,0,1))(charSpr(n.kind,'d',0));
 }
 function closeDlg(){inDlg=false;$('dlg').hidden=true;hintKey='';}
 
@@ -859,7 +865,7 @@ function closeModal(){$('modal').hidden=true;paused=false;if(pendingFinale){pend
 $('modal').addEventListener('click',e=>{
  if(e.target.id==='modal')return closeModal();
  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
- if(a==='close')closeModal();else if(a==='spot')openSpot(+b.dataset.i,true);else if(a==='book')openBook();else if(a==='nav'){closeModal();setNav(+b.dataset.i);}else if(a==='fishagain'){closeModal();if(fishSite)startFish(fishSite);}else if(a==='icedrop')iceDrop();else if(a==='qans')quizAns(+b.dataset.o);else if(a==='qretry')startQuiz();else if(a==='bean')pickBean(+b.dataset.o);else if(a==='grindgo')startGrind();else if(a==='grindtap')grindTap();else if(a==='grindagain')openBeans();else if(a==='cleanagain')cleanAgain();else if(a==='navstop'){stopNav();closeModal();}
+ if(a==='close')closeModal();else if(a==='spot')openSpot(+b.dataset.i,true);else if(a==='book')openBook();else if(a==='nav'){closeModal();setNav(+b.dataset.i);}else if(a==='fishagain'){closeModal();if(fishSite)startFish(fishSite);}else if(a==='icedrop')iceDrop();else if(a==='qans')quizAns(+b.dataset.o);else if(a==='qretry')startQuiz();else if(a==='bean')pickBean(+b.dataset.o);else if(a==='grindgo')startGrind();else if(a==='grindtap')grindTap();else if(a==='grindagain')openBeans();else if(a==='cleanagain')cleanAgain();else if(a==='dibi')dibiPick(b.dataset.o);else if(a==='dibigo')dibiGo();else if(a==='navstop'){stopNav();closeModal();}
 });
 function pixVig(i){const c=$('card').querySelector('canvas.vig');if(!c)return;const g=c.getContext('2d'),img=new Image();img.onload=()=>{g.imageSmoothingEnabled=true;g.drawImage(img,0,0,c.width,c.height);
  const im=g.getImageData(0,0,c.width,c.height),d=im.data;for(let k=0;k<d.length;k+=4){d[k]=Math.round(d[k]/24)*24;d[k+1]=Math.round(d[k+1]/24)*24;d[k+2]=Math.round(d[k+2]/24)*24;}g.putImageData(im,0,0);};
@@ -1153,6 +1159,44 @@ function cleanLoop(now){const C=clean;if(!C||$('modal').hidden||!$('clC')){if(C&
  requestAnimationFrame(cleanLoop);}
 addEventListener('keydown',e=>{if(clean&&!clean.over&&!$('modal').hidden&&e.key.startsWith('Arrow')){e.preventDefault();clean.keys[e.key.toLowerCase()]=true;}});
 addEventListener('keyup',e=>{if(clean&&e.key.startsWith('Arrow'))clean.keys[e.key.toLowerCase()]=false;});
+
+/* ================= 민범이를 이겨라! 디비디비딥 ================= */
+const DD=['u','d','l','r'],DDV={u:[0,-1],d:[0,1],l:[-1,0],r:[1,0]},DDK={arrowup:'u',arrowdown:'d',arrowleft:'l',arrowright:'r',w:'u',s:'d',a:'l',d:'r'};
+const DARR={u:'↑',d:'↓',l:'←',r:'→'};
+let dibi=null,dibiWins=0;try{dibiWins=+localStorage.getItem('udo8-dibi')||0}catch(e){}
+function startDibi(){openModal(`<h2>민범이를 이겨라! 디비디비딥</h2><p class="note">"디비디비~" 다음에 <b>"딥!"</b>이 나오면 그때 방향을 고르세요. 공격일 땐 손가락으로 가리킬 방향, 수비일 땐 얼굴 돌릴 방향이에요. 공격 때 민범이 얼굴과 방향이 같으면 내 점수, 수비 때 민범이 손가락과 같으면 민범이 점수! 먼저 3점 내면 이겨요. "딥!" 전에 누르면 반칙이고, 늦어도 져요.</p>
+ <div class="ice dibiw"><canvas id="dbC" width="160" height="120"></canvas><div class="isc"><span id="dbS">나 0 : 0 민범</span><span>이긴 횟수 ${dibiWins}</span></div><div class="imsg" id="dbM"></div></div>
+ <div class="dpad4"><button data-a="dibi" data-o="u">↑</button><button data-a="dibi" data-o="l">←</button><button data-a="dibi" data-o="d">↓</button><button data-a="dibi" data-o="r">→</button></div>
+ <div class="row"><button data-a="close">그만하기</button><button class="pri" data-a="dibigo" id="dbBtn">시작!</button></div>`);
+ dibi={on:false,me:0,him:0,round:0,att:true,ph:'idle',t:0,pick:null,his:null,pa:{u:0,d:0,l:0,r:0},pd:{u:0,d:0,l:0,r:0},last:performance.now(),msg:'',res:''};requestAnimationFrame(dibiLoop);}
+function dibiGo(){if(!dibi)return;if(dibi.ph!=='idle'&&dibi.ph!=='over')return;if(dibi.ph==='over'){dibi.me=dibi.him=dibi.round=0;}dibi.on=true;dibi.att=Math.random()<.5;dibiRound();}
+function dibiRound(){const D=dibi;D.round++;D.ph='chant';D.t=0;D.pick=null;D.his=null;D.early=false;D.win=Math.max(.42,.85-D.round*.04);D.beat=Math.max(.22,.34-D.round*.01);D.msg=D.att?'내가 공격!':'민범이 공격!';D.chant=0;}
+function predict(cnt){const e=Object.entries(cnt).sort((a,b)=>b[1]-a[1]);return e[0][1]>0?e[0][0]:DD[Math.random()*4|0];}
+function dibiPick(o){const D=dibi;if(!D||!D.on)return;if(D.ph==='chant'){D.early=true;D.pick=o;dibiResolve();return;}if(D.ph!=='go'||D.pick)return;D.pick=o;dibiResolve();}
+function dibiResolve(){const D=dibi;D.ph='show';D.t=0;const p=D.pick;
+ if(D.att){const fav=predict(D.pa);D.his=Math.random()<.55?DD.filter(x=>x!==fav)[Math.random()*3|0]:DD[Math.random()*4|0];
+  if(D.early){D.res='반칙! 너무 빨랐어요';}else if(!p){D.res='늦었어요!';}else{D.pa[p]++;if(p===D.his){D.me++;D.res='명중! 내 점수';}else D.res='빗나갔어요';}}
+ else{const fav=predict(D.pd);D.his=Math.random()<.45?fav:DD[Math.random()*4|0];
+  if(D.early){D.him++;D.res='반칙! 민범이 점수';}else if(!p){D.him++;D.res='멍때렸다! 민범이 점수';}else{D.pd[p]++;if(p===D.his){D.him++;D.res='걸렸다! 민범이 점수';}else D.res='피했다!';}}
+ if(AC&&sndOn){const n=AC.currentTime;if(/내 점수|피했다/.test(D.res))[76,83].forEach((m,i)=>note(m,n+i*.08,.12,.16,'square'));else if(/민범이 점수/.test(D.res))note(55,n,.25,.18,'square');else note(64,n,.12,.12,'triangle');}
+ $('dbS').textContent=`나 ${D.me} : ${D.him} 민범`;}
+function dibiEnd(){const D=dibi,w=D.me>D.him;D.ph='over';D.on=false;if(w){dibiWins++;try{localStorage.setItem('udo8-dibi',dibiWins)}catch(e){}}
+ D.msg=w?'이겼다! 민범: "머리만 크고 졌네…"':'민범 승! "이장은 아무나 하나~"';$('dbBtn').textContent='한 판 더';if(w&&AC&&sndOn)chime();if(w)toast('민범이를 이겼어요! 우도 이장님이 머리를 긁적여요.');}
+function dibiLoop(now){const D=dibi;if(!D||$('modal').hidden||!$('dbC')){dibi=null;return;}const dt=Math.min(.05,(now-D.last)/1000);D.last=now;D.t+=dt;
+ if(D.ph==='chant'){const k=Math.floor(D.t/D.beat);if(k>D.chant){D.chant=k;if(AC&&sndOn&&k<=4)note(k===4?79:72,AC.currentTime,.1,.14,'square');}if(D.t>=D.beat*4+Math.random()*0){D.ph='go';D.t=0;}}
+ else if(D.ph==='go'){if(D.t>D.win&&!D.pick)dibiResolve();}
+ else if(D.ph==='show'&&D.t>1.3){if(D.me>=3||D.him>=3)dibiEnd();else{D.att=!D.att;dibiRound();}}
+ const g=$('dbC').getContext('2d');g.imageSmoothingEnabled=false;px(g,0,0,'#bfe6f8',160,120);px(g,0,70,'#8ad07a',160,50);px(g,0,70,'#a8e090',160,2);
+ const showHis=D.ph==='show'&&D.his;let fd='d',ox=0,oy=0;if(showHis&&D.att){fd=D.his==='l'?'l':D.his==='r'?'r':'d';[ox,oy]=DDV[D.his];}
+ const sp=charSpr('minbeom',fd,0);g.drawImage(sp,5,21,20,10,50,62,60,30);g.drawImage(sp,0,0,30,21,35+ox*9,6+oy*7,90,63);
+ if(showHis&&!D.att){const [vx,vy]=DDV[D.his];px(g,104,72,'#e8b890',10,10);px(g,108+vx*7,76+vy*7,'#e8b890',3,3);g.font='24px Galmuri11';g.textAlign='center';g.fillStyle='#e0403a';g.fillText(DARR[D.his],(vx?80+vx*58:140),vy?(vy<0?30:96):60);}
+ 
+ g.textAlign='center';g.font='14px Galmuri11';g.fillStyle='#2a2632';
+ if(D.ph==='chant'){const k=Math.min(3,Math.floor(D.t/D.beat));g.fillText(['디','비','디','비~'].slice(0,k+1).join(''),80,12+0);}
+ else if(D.ph==='go'){g.fillStyle='#e0403a';g.font='24px Galmuri11';g.fillText('딥!',80,104);}
+ $('dbM').textContent=D.ph==='show'?D.res+(D.pick&&!D.early?` (나 ${DARR[D.pick]} · 민범 ${DARR[D.his]})`:''):D.ph==='over'||D.ph==='idle'?(D.msg||''):(D.ph==='chant'?D.msg:'');
+ requestAnimationFrame(dibiLoop);}
+addEventListener('keydown',e=>{if(!dibi||!dibi.on||$('modal').hidden)return;const o=DDK[e.key.toLowerCase()];if(o){e.preventDefault();if(!e.repeat)dibiPick(o);}});
 const sv=b=>`<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">${b}</svg>`;
 const gr=(id,dir,st)=>`<linearGradient id="${id}" x1="0" y1="0" x2="${dir?1:0}" y2="${dir?0:1}">${st.map((c,i)=>`<stop offset="${i/(st.length-1)}" stop-color="${c}"/>`).join('')}</linearGradient>`;
 const stars=n=>{let s='';srand(77);for(let i=0;i<n;i++)s+=`<circle cx="${R()*640}" cy="${R()*170}" r="${R()*1.6+.4}" fill="#fff" opacity="${.4+R()*.6}"/>`;return s;};
@@ -1358,7 +1402,7 @@ $('go').onclick=()=>{if(!MAPS.udo)buildAll();nick=($('nick').value||'').trim().s
  if(matchMedia('(pointer:coarse)').matches||VW<700)$('pad').hidden=false;
  setSound(true);go('seongsan');setTimeout(()=>toast('매표소 직원에게 다가가 스페이스(A)로 말을 걸어 보세요'),1400);};
 const ready=document.fonts&&document.fonts.load?Promise.all([document.fonts.load('11px Galmuri11'),document.fonts.load('10px Galmuri9'),document.fonts.load('15px Galmuri11')]).catch(()=>{}):Promise.resolve();
-Promise.race([ready,new Promise(r=>setTimeout(r,2500))]).then(()=>{buildAll();if(location.protocol==='file:')window.__udo={go,MAPS,pl,UD,startCamp,startFish,openIce,setNav,catchFish,get nav(){return nav},openSpot,openMap,talk,NODES,blocked,pxc,pyc,openGrand,startQuiz,quizAns,openGate,openBeans,pickBean,startGrind,grindTap,get grind(){return grind},startClean,get clean(){return clean},cleanLoop,cleanWipe,grindLoop,get qp(){return quizPassed}};});
+Promise.race([ready,new Promise(r=>setTimeout(r,2500))]).then(()=>{buildAll();if(location.protocol==='file:')window.__udo={go,MAPS,pl,UD,startCamp,startFish,openIce,setNav,catchFish,get nav(){return nav},openSpot,openMap,talk,NODES,blocked,pxc,pyc,openGrand,startQuiz,quizAns,openGate,openBeans,pickBean,startGrind,grindTap,get grind(){return grind},startClean,get clean(){return clean},startDibi,dibiGo,dibiPick,get dibi(){return dibi},dibiLoop,cleanLoop,cleanWipe,grindLoop,get qp(){return quizPassed}};});
 requestAnimationFrame(frame);
 }
 </script>
